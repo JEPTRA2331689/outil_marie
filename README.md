@@ -2,6 +2,11 @@
 
 Outil de gestion des activités, de la facturation et du rapprochement comptable.
 
+**Site déployé (Firebase Hosting) :** <https://examen-eb2b1.web.app>
+(également accessible sur <https://examen-eb2b1.firebaseapp.com>)
+
+Pour redéployer : `npx firebase-tools login` (une fois), puis `npm run deploy:firebase`.
+
 L'application fonctionne entièrement dans le navigateur : toutes les données
 (salles, personnel, tarifs, activités, réservations) sont conservées sur
 l'ordinateur (IndexedDB), sans serveur ni compte à créer.
