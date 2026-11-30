@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// Billet 30 - Regles de securite Firestore, a publier dans la console Firebase.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /activities/{activityId} {
+
+      // Billet 30 - le document existant appartient a l'utilisateur connecte.
+      // Pour "list", Firestore exige que la requete filtre deja sur owner_uid == uid
+      // (c'est le cas dans loadMyActivitiesFromFirestore).
+      function estProprietaire() {
+        return request.auth != null
+          && resource.data.owner_uid == request.auth.uid;
+      }
+
+      // Billet 30 - le document ecrit reste attribue a l'utilisateur connecte
+      // (empeche de creer une activite au nom d'un autre ou de la lui transferer).
+      function sAttribueAMoi() {
+        return request.auth != null
+          && request.resource.data.owner_uid == request.auth.uid;
+      }
+
+      allow get, list: if estProprietaire();
+      allow create: if sAttribueAMoi();
+      allow update: if estProprietaire() && sAttribueAMoi();
+      allow delete: if estProprietaire();
+    }
+
+    // Tout le reste est refuse par defaut.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

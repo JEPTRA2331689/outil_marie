@@ -1,0 +1,57 @@
+SUIVI DES BILLETS - Outil Marie (migration Firebase / Supabase)
+Mis a jour le 2026-11-30
+
+Legende : [x] complete et verifie dans l'application
+
+[x] Billet 22 - Configuration et initialisation de Firebase
+    - src/firebase/config.ts : valeurs du projet Firebase "examen-eb2b1"
+    - src/firebase/app.ts : getFirebaseApp() appelle initializeApp() une seule fois
+    - Verifie : l'ecran de connexion s'affiche sans avertissement "non configure"
+
+[x] Billet 23 - Service d'authentification
+    - src/firebase/app.ts : getFirebaseAuth() retourne getAuth(app)
+    - Verifie : l'ecoute de l'etat de connexion demarre sans erreur
+
+[x] Billet 24 - Creation de compte
+    - src/services/auth.ts : signUp() via createUserWithEmailAndPassword
+    - Prealable console : Authentication > Adresse e-mail/Mot de passe active
+    - Verifie : compte cree, puis connexion reussie avec ce compte
+
+[x] Billet 25 - Connexion / deconnexion
+    - src/services/auth.ts : signIn() via signInWithEmailAndPassword
+    - Verifie : connexion reussie, tableau de bord affiche
+
+[x] Billet 26 - Base Firestore
+    - src/firebase/app.ts : getFirestoreDb() retourne getFirestore(app)
+    - Prealable console : base Firestore creee
+
+[x] Billet 27 - Lecture des activites depuis Firestore
+    - src/state/activities-firestore.ts : loadMyActivitiesFromFirestore() (getDocs + adoptSnapshot)
+    - Verifie : une activite creee est relue depuis Firestore apres rechargement
+
+[x] Billet 28 - Ecriture / synchronisation des activites
+    - src/state/activities-firestore.ts : batch.set() des activites modifiees dans syncActivitiesToFirestore()
+    - Verifie : activite de test ecrite dans Firestore, puis supprimee
+
+[x] Billet 29 - Chaque utilisateur ne lit que ses activites
+    - src/state/activities-firestore.ts : requete filtree where("owner_uid", "==", uid)
+    - Verifie : seules les activites du compte connecte sont chargees
+
+[x] Billet 30 - Regles de securite Firestore
+    - firestore.rules : estProprietaire() et sAttribueAMoi()
+    - Prealable console : regles publiees dans Firestore Database > Regles
+    - Verifie : lire/creer/supprimer ses activites = autorise ;
+                lister sans filtre et creer au nom d'un autre = permission-denied
+
+[x] Billet 31 - Photo de profil (Supabase Storage)
+    - src/supabase/config.ts : URL du projet et cle publishable
+    - src/services/profile-photo.ts : televersement (upsert) + URL signee
+    - supabase-storage.sql : bucket prive "profile-photos" (2 Mo, images),
+      fonction firebase_uid() (verifie iss/aud du jeton Firebase), politiques par dossier <uid>/
+    - Prealable console : Third-Party Auth > Firebase (examen-eb2b1), script SQL execute
+    - Verifie : televersement et affichage OK ; ecriture dans le dossier d'un autre = refusee ;
+                URL publique = refusee
+
+Verification globale
+    - npm test : 689 tests, 689 reussis, 0 echec
+    - npm run typecheck et eslint (fichiers modifies) : aucune erreur
